@@ -17,7 +17,26 @@ dependencies:
   intl: 0.20.2
 
 dev_dependencies:
+  flutter_launcher_icons: 0.14.4
   flutter_lints: ^6.0.0
+  flutter_native_splash: 2.4.6
 
 flutter:
   uses-material-design: true
+
+# dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon.png
+
+# dart run flutter_native_splash:create
+flutter_native_splash:
+  android: true
+  ios: false
+  web: false
+  color: "#ffffff"
+  image: assets/tailwind_splash_logo.png
+  android_12:
+    color: "#ffffff"
+    image: assets/tailwind_splash_logo.png
