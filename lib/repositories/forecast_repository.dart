@@ -35,7 +35,12 @@ class ForecastRepository {
     });
     final response = await _httpClient
         .get(uri)
-        .timeout(const Duration(seconds: 15));
+        .timeout(
+          const Duration(seconds: 15),
+          onTimeout: () => throw Exception(
+            'The weather service took too long to respond. Try again.',
+          ),
+        );
     if (response.statusCode != 200) {
       throw Exception('The weather service is unavailable. Please try again.');
     }

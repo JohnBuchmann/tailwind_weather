@@ -13,16 +13,13 @@ class ForecastDayCard extends StatelessWidget {
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     return Card(
+      color: theme.colorScheme.surfaceContainerHigh,
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(
-              _conditionIcon(day.weatherCode),
-              size: 30,
-              color: theme.colorScheme.primary,
-            ),
+            Icon(_conditionIcon(day.weatherCode), size: 30),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -32,24 +29,20 @@ class ForecastDayCard extends StatelessWidget {
                     DateFormat('EEE, MMM d').format(day.date),
                     style: textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 4),
-                  Text(day.condition, style: textTheme.bodySmall),
-                  const SizedBox(height: 4),
+                  Text(day.condition),
                   Text(
                     day.maxWindSpeed == null
-                        ? 'Max tailwind: —'
-                        : 'Max tailwind: ${day.maxWindSpeed!.round()} mph',
-                    style: textTheme.bodySmall,
+                        ? 'Tailwind: —'
+                        : 'Tailwind: ${day.maxWindSpeed!.round()} mph',
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text('${day.high.round()}°', style: textTheme.titleLarge),
-                Text('${day.low.round()}°', style: textTheme.bodyLarge),
+                Text('${day.low.round()}°'),
               ],
             ),
           ],

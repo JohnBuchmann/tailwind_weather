@@ -24,12 +24,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-# dart run flutter_launcher_icons
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: assets/icon.png
-
 # dart run flutter_native_splash:create
 flutter_native_splash:
   android: true

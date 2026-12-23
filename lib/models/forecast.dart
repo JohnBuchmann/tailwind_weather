@@ -75,8 +75,8 @@ class Forecast {
   Forecast({
     required this.location,
     required this.fetchedAt,
-    required List<DailyForecast> days,
-  }) : days = List.unmodifiable(days);
+    required this.days,
+  });
 
   final ForecastLocation location;
   final DateTime fetchedAt;

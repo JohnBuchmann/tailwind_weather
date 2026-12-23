@@ -7,36 +7,13 @@ import '../providers/forecast_provider.dart';
 import '../widgets/forecast_day_card.dart';
 import '../widgets/notice_card.dart';
 
-class ForecastScreen extends ConsumerStatefulWidget {
+class ForecastScreen extends ConsumerWidget {
   const ForecastScreen({super.key});
 
   @override
-  ConsumerState<ForecastScreen> createState() => _ForecastScreenState();
-}
-
-class _ForecastScreenState extends ConsumerState<ForecastScreen> {
-  late final AppLifecycleListener
-  _lifecycle; // used to refresh the forecast when the app resumes
-
-  @override
-  void initState() {
-    super.initState();
-    _lifecycle = AppLifecycleListener(
-      onResume: () {
-        ref.read(forecastProvider.notifier).refresh(onlyIfStale: true);
-      },
-    );
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final asyncForecast = ref.watch(forecastProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tailwind Weather'),
@@ -59,7 +36,7 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
               children: [
                 CircularProgressIndicator(),
                 SizedBox(height: 20),
-                Text('Finding your local forecast…'),
+                Text('Getting the forecast...'),
               ],
             ),
           ),
@@ -69,10 +46,7 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    forecastErrorMessage(error),
-                    textAlign: TextAlign.center,
-                  ),
+                  Text(error.toString(), textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   FilledButton(
                     onPressed: () =>
@@ -83,31 +57,33 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
               ),
             ),
           ),
-          data: (data) => _buildForecastContent(data),
+          data: (data) => _buildForecastContent(context, ref, data),
         ),
       ),
     );
   }
 
-  Widget _buildForecastContent(ForecastState data) {
+  Widget _buildForecastContent(
+    BuildContext context,
+    WidgetRef ref,
+    ForecastState data,
+  ) {
     final forecast = data.forecast;
     final textTheme = Theme.of(context).textTheme;
+
     return RefreshIndicator(
       onRefresh: () => ref.read(forecastProvider.notifier).refresh(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
-          const Icon(Icons.location_on_outlined, size: 28),
-          const SizedBox(height: 8),
           Text(
             forecast.location.label,
-            style: textTheme.headlineSmall,
+            style: textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
           if (kIsWeb) ...[
-            Text(
+            const Text(
               '(City and region names are available in the mobile app. Web displays coordinates.)',
-              style: textTheme.bodySmall,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -117,10 +93,7 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
           if (data.isRefreshing) ...[
             const LinearProgressIndicator(),
             const SizedBox(height: 8),
-            Text(
-              'Updating for your current location…',
-              style: textTheme.bodySmall,
-            ),
+            const Text('Updating for your current location…'),
             const SizedBox(height: 16),
           ],
           if (data.warning case final warning?) ...[
@@ -131,7 +104,7 @@ class _ForecastScreenState extends ConsumerState<ForecastScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('7-day forecast', style: textTheme.titleMedium),
-              Text('High / Low · °F', style: textTheme.bodySmall),
+              const Text('High / Low · °F'),
             ],
           ),
           const SizedBox(height: 12),

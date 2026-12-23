@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
@@ -5,9 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import '../models/forecast.dart';
 
 class LocationService {
-  Future<ForecastLocation> currentLocation({
-    bool requestPermission = true,
-  }) async {
+  Future<ForecastLocation> currentLocation() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw Exception(
         'Turn on location services in your device Settings, then try again.',
@@ -15,7 +15,7 @@ class LocationService {
     }
 
     var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied && requestPermission) {
+    if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.deniedForever) {
@@ -31,38 +31,40 @@ class LocationService {
     }
 
     // No permissions issues, get the current position
-    final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.low,
-        timeLimit: Duration(seconds: 15),
-      ),
-    );
+    final Position position;
+    try {
+      position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+    } on TimeoutException {
+      throw Exception('Couldn’t determine your location in time. Try again.');
+    }
     return ForecastLocation(
       latitude: position.latitude,
       longitude: position.longitude,
-      label: await _locationLabel(position.latitude, position.longitude),
+      label: await _displayName(position.latitude, position.longitude),
     );
   }
 
   // Returns human readable location from latitude and longitude. Returns a fallback if the location cannot be determined.
-  Future<String> _locationLabel(double latitude, double longitude) async {
-    final fallback =
+  Future<String> _displayName(double latitude, double longitude) async {
+    final coordsFallback =
         '${latitude.toStringAsFixed(3)}, ${longitude.toStringAsFixed(3)}';
-    if (kIsWeb) return fallback;
+    if (kIsWeb) return coordsFallback;
     try {
-      final places = await placemarkFromCoordinates(
-        latitude,
-        longitude,
-      ).timeout(const Duration(seconds: 3));
-      if (places.isEmpty) return fallback;
+      final places = await placemarkFromCoordinates(latitude, longitude);
+      if (places.isEmpty) return coordsFallback;
       final place = places.first;
       final parts = [
         place.locality,
         place.administrativeArea,
       ].whereType<String>().where((part) => part.trim().isNotEmpty).toSet();
-      return parts.isEmpty ? fallback : parts.join(', ');
+      return parts.isEmpty ? coordsFallback : parts.join(', ');
     } on Exception {
-      return fallback;
+      return coordsFallback;
     }
   }
 }
